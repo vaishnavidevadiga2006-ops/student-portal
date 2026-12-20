@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Details Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Simple top header shared across all views (hidden when printing marks card) -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">SP</div>
+        <div>
+          <h1 class="brand-title">Student Details Portal</h1>
+          <p class="brand-subtitle">Academic Records &amp; Marks Management</p>
+        </div>
+      </div>
+
+      <div id="header-actions" class="header-actions hidden">
+        <span id="header-user-badge" class="user-badge"></span>
+        <button id="logout-btn" type="button" class="btn btn-outline-light">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Helpful notice shown only if Firebase config still has placeholder values -->
+    <div id="firebase-config-warning" class="alert alert-warning hidden no-print" role="alert">
+      <strong>Firebase setup needed:</strong> Open <code>script.js</code> and replace the placeholder values inside
+      <code>firebaseConfig</code> with your own Firebase project configuration.
+    </div>
+
+    <!-- =====================================================
+         VIEW 1: LOGIN PAGE (Student Login & Admin Login)
+         ===================================================== -->
+    <section id="login-view" class="view-section">
+      <div class="login-wrapper">
+        <div class="card login-card">
+          <div class="login-card-header">
+            <h2>Welcome Back</h2>
+            <p class="muted-text">Choose your login type to continue</p>
+          </div>
+
+          <!-- Toggle tabs between Student Login and Admin Login -->
+          <div class="tab-group" role="tablist" aria-label="Login Type">
+            <button
+              id="tab-student-login"
+              type="button"
+              class="tab-btn active"
+              role="tab"
+              aria-selected="true"
+            >
+              Student Login
+            </button>
+            <button
+              id="tab-admin-login"
+              type="button"
+              class="tab-btn"
+              role="tab"
+              aria-selected="false"
+            >
+              Admin Login
+            </button>
+          </div>
+
+          <!-- Student Login Form -->
+          <form id="student-login-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="student-login-name">Student Name</label>
+              <input
+                id="student-login-name"
+                type="text"
+                placeholder="Enter your full name"
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="student-login-reg">Register Number</label>
+              <input
+                id="student-login-reg"
+                type="text"
+                placeholder="e.g. REG101"
+                required
+              />
+            </div>
+
+            <div id="student-login-status" class="status-box hidden" aria-live="polite"></div>
+
+            <button id="student-login-submit" type="submit" class="btn btn-primary btn-block">
+              View My Marks Card
+            </button>
+          </form>
+
+          <!-- Admin Login Form -->
+          <form id="admin-login-form" class="auth-form hidden" novalidate>
+            <div class="form-group">
+              <label for="admin-login-username">Admin Username</label>
+              <input
+                id="admin-login-username"
+                type="text"
+                placeholder="Enter admin username"
+                autocomplete="username"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="admin-login-password">Password</label>
+              <input
+                id="admin-login-password"
+                type="password"
+                placeholder="Enter admin password"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+
+            <div id="admin-login-status" class="status-box hidden" aria-live="polite"></div>
+
+            <button id="admin-login-submit" type="submit" class="btn btn-primary btn-block">
+              Login as Admin
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         VIEW 2: STUDENT DASHBOARD & PRINTABLE MARKS CARD
+         ===================================================== -->
+    <section id="student-dashboard" class="view-section hidden">
+      <div class="toolbar no-print">
+        <div>
+          <h2 class="section-heading">Student Dashboard</h2>
+          <p class="muted-text">Review your profile and official subject-wise marks card.</p>
+        </div>
+        <div class="toolbar-actions">
+          <button id="print-marks-btn" type="button" class="btn btn-primary">
+            Print / Download Marks Card
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Marks Card -->
+      <article id="marks-card" class="card marks-card">
+        <div class="marks-card-banner">
+          <div>
+            <span class="card-tag">Official Statement of Marks</span>
+            <h3>Student Details Portal</h3>
+          </div>
+          <div id="sd-result-badge" class="result-pill">--</div>
+        </div>
+
+        <div class="student-profile-row">
+          <img id="sd-photo" class="student-avatar-lg" src="" alt="Student photo" />
+          <div class="student-meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">Student Name</span>
+              <strong id="sd-name" class="meta-value">--</strong>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Register Number</span>
+              <strong id="sd-reg" class="meta-value">--</strong>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Class</span>
+              <strong id="sd-class" class="meta-value">--</strong>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Section</span>
+              <strong id="sd-section" class="meta-value">--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table marks-table">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Max Marks</th>
+                <th>Pass Marks</th>
+                <th>Marks Obtained</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="sd-marks-body">
+              <!-- Subject rows inserted dynamically by script.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-box">
+            <span class="summary-label">Total Marks</span>
+            <strong id="sd-total" class="summary-value">0 / 500</strong>
+          </div>
+          <div class="summary-box">
+            <span class="summary-label">Percentage</span>
+            <strong id="sd-percentage" class="summary-value">0.00%</strong>
+          </div>
+          <div class="summary-box">
+            <span class="summary-label">Final Result (Min 35/subject)</span>
+            <strong id="sd-result" class="summary-value">--</strong>
+          </div>
+        </div>
+
+        <div class="print-only-footer">
+          <div>
+            <p id="print-date">Generated on: --</p>
+          </div>
+          <div class="signature-block">
+            <div class="signature-line"></div>
+            <span>Authorized Signatory</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =====================================================
+         VIEW 3: ADMIN DASHBOARD
+         ===================================================== -->
+    <section id="admin-dashboard" class="view-section hidden">
+      <div class="toolbar">
+        <div>
+          <h2 class="section-heading">Admin Dashboard</h2>
+          <p class="muted-text">Add, edit, search, and manage student records in Firestore.</p>
+        </div>
+        <div class="toolbar-actions">
+          <button id="refresh-students-btn" type="button" class="btn btn-secondary">
+            Refresh Data
+          </button>
+          <button id="open-password-modal-btn" type="button" class="btn btn-outline">
+            Change Password
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Statistics -->
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <span class="stat-label">Total Students</span>
+          <strong id="stat-total" class="stat-number">0</strong>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Passed</span>
+          <strong id="stat-passed" class="stat-number text-success">0</strong>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Failed</span>
+          <strong id="stat-failed" class="stat-number text-danger">0</strong>
+        </div>
+      </div>
+
+      <!-- Firestore loading / error / success banner for Admin actions -->
+      <div id="admin-status-banner" class="status-box hidden" aria-live="polite"></div>
+
+      <div class="admin-layout">
+        <!-- Add / Edit Student Form Card -->
+        <div class="card form-card">
+          <h3 id="student-form-title" class="card-title">Add New Student</h3>
+
+          <form id="student-form" novalidate>
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label for="stu-name">Student Name *</label>
+                <input id="stu-name" type="text" placeholder="e.g. Aarav Sharma" required />
+              </div>
+
+              <div class="form-group">
+                <label for="stu-reg">Register Number *</label>
+                <input id="stu-reg" type="text" placeholder="e.g. REG101" required />
+                <small id="stu-reg-hint" class="field-hint">
+                  Used as the unique Firestore document ID.
+                </small>
+              </div>
+
+              <div class="form-group">
+                <label for="stu-class">Class *</label>
+                <input id="stu-class" type="text" placeholder="e.g. 10 or BCA" required />
+              </div>
+
+              <div class="form-group">
+                <label for="stu-section">Section *</label>
+                <input id="stu-section" type="text" placeholder="e.g. A" required />
+              </div>
+            </div>
+
+            <!-- Optional Photo Upload (< 500 KB) -->
+            <div class="form-group photo-upload-group">
+              <label for="stu-photo">Student Photo (Optional, max 500 KB)</label>
+              <div class="photo-input-row">
+                <img
+                  id="stu-photo-preview"
+                  class="student-avatar-sm"
+                  src=""
+                  alt="Student photo preview"
+                />
+                <div class="photo-controls">
+                  <input id="stu-photo" type="file" accept="image/*" />
+                  <button
+                    id="remove-photo-btn"
+                    type="button"
+                    class="btn btn-sm btn-outline hidden"
+                  >
+                    Remove Photo
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="marks-fieldset">
+              <h4 class="fieldset-title">Subject Marks (0 to 100)</h4>
+              <div class="marks-inputs-grid">
+                <div class="form-group">
+                  <label for="mark-english">English *</label>
+                  <input id="mark-english" type="number" min="0" max="100" placeholder="0 - 100" required />
+                </div>
+                <div class="form-group">
+                  <label for="mark-maths">Maths *</label>
+                  <input id="mark-maths" type="number" min="0" max="100" placeholder="0 - 100" required />
+                </div>
+                <div class="form-group">
+                  <label for="mark-science">Science *</label>
+                  <input id="mark-science" type="number" min="0" max="100" placeholder="0 - 100" required />
+                </div>
+                <div class="form-group">
+                  <label for="mark-social">Social Science *</label>
+                  <input id="mark-social" type="number" min="0" max="100" placeholder="0 - 100" required />
+                </div>
+                <div class="form-group">
+                  <label for="mark-hindi">Hindi *</label>
+                  <input id="mark-hindi" type="number" min="0" max="100" placeholder="0 - 100" required />
+                </div>
+              </div>
+            </div>
+
+            <div id="student-form-status" class="status-box hidden" aria-live="polite"></div>
+
+            <div class="form-actions">
+              <button id="save-student-btn" type="submit" class="btn btn-primary">
+                Save Student
+              </button>
+              <button id="cancel-edit-btn" type="button" class="btn btn-outline hidden">
+                Cancel Edit
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Student Records Table Card -->
+        <div class="card table-card">
+          <div class="table-card-header">
+            <div>
+              <h3 class="card-title">Student Records</h3>
+              <p id="table-count" class="muted-text">0 students</p>
+            </div>
+            <div class="search-box">
+              <input
+                id="search-input"
+                type="search"
+                placeholder="Search by name, register no., class..."
+                aria-label="Search students"
+              />
+            </div>
+          </div>
+
+          <!-- Loading indicator while fetching from Firestore -->
+          <div id="table-loading" class="loading-panel hidden">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Loading students from Firestore...</span>
+          </div>
+
+          <div id="table-empty" class="empty-state hidden">
+            No student records found. Add a student using the form or adjust your search.
+          </div>
+
+          <div id="students-table-wrapper" class="table-responsive hidden">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Reg. No.</th>
+                  <th>Class / Sec</th>
+                  <th>Total</th>
+                  <th>%</th>
+                  <th>Result</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="students-table-body">
+                <!-- Student rows inserted dynamically by script.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================
+       CHANGE ADMIN PASSWORD MODAL
+       ===================================================== -->
+  <div id="password-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+    <div class="card modal-card">
+      <div class="modal-header">
+        <h3 id="password-modal-title">Change Admin Password</h3>
+        <button id="close-password-modal-btn" type="button" class="icon-close-btn" aria-label="Close">
+          &times;
+        </button>
+      </div>
+
+      <form id="password-form" novalidate>
+        <div class="form-group">
+          <label for="current-password">Current Password</label>
+          <input id="current-password" type="password" required />
+        </div>
+
+        <div class="form-group">
+          <label for="new-password">New Password</label>
+          <input id="new-password" type="password" minlength="4" placeholder="At least 4 characters" required />
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-password">Confirm New Password</label>
+          <input id="confirm-password" type="password" required />
+        </div>
+
+        <div id="password-form-status" class="status-box hidden" aria-live="polite"></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Update Password</button>
+          <button id="cancel-password-modal-btn" type="button" class="btn btn-outline">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Load script.js as an ES module so it can import the Firebase modular CDN SDK -->
+  <script type="module" src="script.js"></script>
+</body>
+</html>
